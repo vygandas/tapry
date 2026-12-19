@@ -8,10 +8,18 @@
 //
 // With LIVEKIT_BIN set, also starts a throwaway LiveKit server (ws://127.0.0.1:17880) and
 // sets LIVEKIT_E2E_URL / _API_KEY / _API_SECRET, so the live call can be tested too.
-import { spawn } from "node:child_process";
+//
+// With S3_E2E_ENDPOINT already set, starts nothing: the command runs against that storage.
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { networkInterfaces, tmpdir } from "node:os";
 import { join } from "node:path";
+
+if (process.env.S3_E2E_ENDPOINT) {
+  const [cmd, ...args] = process.argv.slice(2);
+  const { status } = spawnSync(cmd, args, { stdio: "inherit", shell: process.platform === "win32" });
+  process.exit(status ?? 1);
+}
 
 // SeaweedFS also listens on port+10000 for gRPC; 18433 avoids a dev instance on 8333 (gRPC 18333).
 const S3_PORT = 18433;

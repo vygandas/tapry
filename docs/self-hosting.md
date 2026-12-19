@@ -128,8 +128,17 @@ refuses to start with a dependency on a service that's gone), then in the `x-app
 `docker-compose.yml` (shared by `web` and `worker`) set `S3_ENDPOINT` (your provider's
 endpoint), `S3_PUBLIC_ENDPOINT` (remove it if it's the same), `S3_REGION`, `S3_BUCKET` and the
 keys. Your provider must accept presigned `PUT`s with a signed `x-amz-checksum-sha256` header;
-check with `pnpm --filter @tapry/web test:s3` pointed at it (`S3_E2E_*` variables).
-The bucket also needs CORS allowing `PUT` and `GET` from your studio's origin.
+check with the storage test, which uploads, downloads and deletes only its own files:
+
+```bash
+S3_E2E_ENDPOINT=https://… S3_E2E_REGION=auto S3_E2E_BUCKET=my-bucket S3_E2E_ORIGIN=https://studio.example.com \
+S3_E2E_ACCESS_KEY_ID=… S3_E2E_SECRET_ACCESS_KEY=… pnpm --filter @tapry/web test:s3
+```
+
+Add `S3_E2E_FORCE_PATH_STYLE=false` if your provider puts the bucket in the host name (and then set
+`S3_FORCE_PATH_STYLE: "false"` for the app). Without `S3_E2E_BUCKET` the test makes a bucket of its own and leaves it there, empty.
+The bucket also needs CORS allowing `PUT` and `GET` from your studio's origin, with the request
+headers `content-type` and `x-amz-checksum-sha256`; `S3_E2E_ORIGIN` checks that.
 
 ## Operating
 
