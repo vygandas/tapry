@@ -14,7 +14,8 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/recorder/package.json packages/recorder/
 COPY apps/worker/package.json apps/worker/
 COPY apps/web/package.json apps/web/
-RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store pnpm install --frozen-lockfile
+# No cache mount: Railway's builder refuses any id that isn't its own (deploy/railway).
+RUN pnpm install --frozen-lockfile
 COPY packages packages
 COPY apps apps
 RUN pnpm --filter @tapry/shared --filter @tapry/recorder --filter @tapry/worker build \

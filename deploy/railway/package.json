@@ -1,0 +1,12 @@
+{
+  "name": "tapry-railway",
+  "private": true,
+  "description": "Tapry on Railway: the project as code. See README.md.",
+  "scripts": {
+    "plan": "railway config plan --file railway.ts",
+    "apply": "railway config apply --file railway.ts"
+  },
+  "devDependencies": {
+    "railway": "3.26.0"
+  }
+}
