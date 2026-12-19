@@ -32,6 +32,13 @@ describe("call tokens", () => {
     expect(claims.exp! - claims.nbf!).toBe(6 * 60 * 60);
   });
 
+  it("ask the browser for relay-only connections when the server is set to", async () => {
+    const t = await setup();
+    const p = await t.services.live.authenticate(t.guest.token, t.sessionId);
+    expect(await new CallService(t.db, { ...config, relayOnly: true }).token(p)).toMatchObject({ enabled: true, relayOnly: true });
+    expect(await new CallService(t.db, config).token(p)).not.toHaveProperty("relayOnly");
+  });
+
   it("are refused once the session has ended", async () => {
     const t = await setup();
     await t.client({ token: t.host.token }).post(`/sessions/${t.sessionId}/end`);

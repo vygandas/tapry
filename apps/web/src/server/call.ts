@@ -9,6 +9,8 @@ export interface CallConfig {
   url: string;
   apiKey: string;
   apiSecret: string;
+  /** Browsers connect only through LiveKit's TURN relay: for hosts without inbound UDP. */
+  relayOnly?: boolean;
 }
 
 const TOKEN_TTL = "6h";
@@ -49,6 +51,6 @@ export class CallService {
       canPublishData: false,
       canUpdateOwnMetadata: false,
     });
-    return { enabled: true, url: this.config.url, token: await at.toJwt(), room: p.sessionId };
+    return { enabled: true, url: this.config.url, token: await at.toJwt(), room: p.sessionId, ...(this.config.relayOnly ? { relayOnly: true } : {}) };
   }
 }

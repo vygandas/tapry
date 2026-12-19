@@ -202,8 +202,9 @@ export function useCall(ticket: SessionTicket, stream: MediaStream, enabled: boo
         });
 
         // ?relay=1: use only TURN-relayed connections. For checking that guests behind strict
-        // firewalls can still join (and for tests); normal visits never set it.
-        const relayOnly = new URLSearchParams(window.location.search).get("relay") === "1";
+        // firewalls can still join (and for tests); normal visits never set it. A server without
+        // inbound UDP asks for the same (LIVEKIT_RELAY_ONLY).
+        const relayOnly = t.relayOnly || new URLSearchParams(window.location.search).get("relay") === "1";
         await r.connect(t.url, t.token, relayOnly ? { rtcConfig: { iceTransportPolicy: "relay" } } : undefined);
         if (cancelled) return void r.disconnect();
         note("call.connected");

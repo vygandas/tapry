@@ -637,6 +637,8 @@ export type CallToken =
       url: string;
       token: string;
       room: string;
+      /** Connect only through the call server's TURN relay (LIVEKIT_RELAY_ONLY). */
+      relayOnly?: boolean;
     };
 
 // ── Tapry Cloud plans ───────────────────────────────────────────────────────────

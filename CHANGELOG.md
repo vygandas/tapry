@@ -5,6 +5,8 @@ version is 0.x, a minor release can change behaviour or configuration (the notes
 
 ## Unreleased
 
+- **The call can go only through LiveKit's TURN relay** with `LIVEKIT_RELAY_ONLY=true`, for a
+  host that lets in no UDP. Off unless set.
 - **Login limits work behind proxies that don't put the visitor's address last in
   `X-Forwarded-For`** (Railway). `CLIENT_ADDRESS_HEADER` names the header that has it; without
   it all visitors there share one limit. Off unless set.

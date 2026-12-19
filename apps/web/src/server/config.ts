@@ -80,6 +80,8 @@ const env = z.object({
   LIVEKIT_URL: unsetIfEmpty(z.string().url()),
   LIVEKIT_API_KEY: unsetIfEmpty(z.string()),
   LIVEKIT_API_SECRET: unsetIfEmpty(z.string()),
+  /** Browsers use only LiveKit's TURN relay: for hosts that offer no inbound UDP (deploy/railway). */
+  LIVEKIT_RELAY_ONLY: bool("false"),
   /** Where the visitor's address is, if not last in X-Forwarded-For. Read in speed-test.ts, checked here. */
   CLIENT_ADDRESS_HEADER: unsetIfEmpty(z.string().regex(/^[A-Za-z0-9-]+$/, "must be a header's name, such as x-real-ip")),
   /**
@@ -244,7 +246,7 @@ export function loadConfig(source: Record<string, string | undefined> = process.
       rawRetentionMs: cfg.RAW_RETENTION_DAYS === undefined ? undefined : cfg.RAW_RETENTION_DAYS * 86_400_000,
       cloud: cfg.TAPRY_CLOUD,
     },
-    call: cfg.LIVEKIT_URL ? { url: cfg.LIVEKIT_URL, apiKey: cfg.LIVEKIT_API_KEY!, apiSecret: cfg.LIVEKIT_API_SECRET! } : null,
+    call: cfg.LIVEKIT_URL ? { url: cfg.LIVEKIT_URL, apiKey: cfg.LIVEKIT_API_KEY!, apiSecret: cfg.LIVEKIT_API_SECRET!, relayOnly: cfg.LIVEKIT_RELAY_ONLY } : null,
     guestPromoUrl: cfg.GUEST_PROMO_URL ?? null,
     mail: cfg.SMTP_HOST
       ? {
