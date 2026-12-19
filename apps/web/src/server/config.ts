@@ -80,6 +80,8 @@ const env = z.object({
   LIVEKIT_URL: unsetIfEmpty(z.string().url()),
   LIVEKIT_API_KEY: unsetIfEmpty(z.string()),
   LIVEKIT_API_SECRET: unsetIfEmpty(z.string()),
+  /** Where the visitor's address is, if not last in X-Forwarded-For. Read in speed-test.ts, checked here. */
+  CLIENT_ADDRESS_HEADER: unsetIfEmpty(z.string().regex(/^[A-Za-z0-9-]+$/, "must be a header's name, such as x-real-ip")),
   /**
    * Lets accounts record into their own S3-compatible bucket: their secret keys are stored
    * encrypted with this. Unset (default): own storage is off. Changing it makes saved keys unreadable.

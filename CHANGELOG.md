@@ -5,6 +5,9 @@ version is 0.x, a minor release can change behaviour or configuration (the notes
 
 ## Unreleased
 
+- **Login limits work behind proxies that don't put the visitor's address last in
+  `X-Forwarded-For`** (Railway). `CLIENT_ADDRESS_HEADER` names the header that has it; without
+  it all visitors there share one limit. Off unless set.
 - **Tapry Cloud and the website can count where people get stuck** (PostHog, EU). Off unless
   set, and never on a self-hosted server. The website, with `NEXT_PUBLIC_POSTHOG_KEY` in its
   build, records page views, clicks and replays with anything typed hidden, and sets no

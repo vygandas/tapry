@@ -48,8 +48,22 @@ export class SpeedTestLimiter {
   }
 }
 
-/** The visitor's address as our proxy (Caddy) reports it: the last X-Forwarded-For entry. */
-export function clientAddress(req: Request) {
+let warnedNoAddress = false;
+
+/**
+ * The visitor's address as our proxy (Caddy) reports it: the last X-Forwarded-For entry.
+ * CLIENT_ADDRESS_HEADER names another header, for a host whose proxy adds its own address after the
+ * visitor's (Railway: x-real-ip). Only set one the proxy always overwrites: visitors can send any header.
+ */
+export function clientAddress(req: Request, header = process.env.CLIENT_ADDRESS_HEADER) {
+  if (header) {
+    const address = req.headers.get(header)?.trim();
+    if (!address && !warnedNoAddress) {
+      warnedNoAddress = true;
+      console.warn(`[web] a request came without ${header} (CLIENT_ADDRESS_HEADER): visitors without it share one login limit`);
+    }
+    return address || "direct";
+  }
   const forwarded = req.headers.get("x-forwarded-for");
   return forwarded?.split(",").at(-1)?.trim() || "direct";
 }

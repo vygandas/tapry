@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { uploadVerdicts } from "../src/lib/client/tech-check";
+import { loadConfig } from "../src/server/config";
 import { PUBLIC_SPEED_TEST_BYTES_PER_MINUTE, SpeedTestLimiter, clientAddress } from "../src/server/speed-test";
 import { createServer } from "./harness";
 
@@ -66,6 +67,21 @@ describe("speed-test pieces", () => {
     const req = (xff?: string) => new Request("https://app.test/", { headers: xff ? { "x-forwarded-for": xff } : {} });
     expect(clientAddress(req("6.6.6.6, 203.0.113.7"))).toBe("203.0.113.7");
     expect(clientAddress(req())).toBe("direct");
+  });
+
+  it("takes the address from the header the host's proxy sets, when told which", () => {
+    const req = (headers: Record<string, string>) => new Request("https://app.test/", { headers });
+    const railway = { "x-forwarded-for": "203.0.113.7, 198.51.100.7", "x-real-ip": "203.0.113.7" };
+    expect(clientAddress(req(railway), "x-real-ip")).toBe("203.0.113.7");
+    expect(clientAddress(req({ "x-forwarded-for": "6.6.6.6" }), "x-real-ip")).toBe("direct");
+    expect(clientAddress(req(railway), "")).toBe("198.51.100.7"); // not set: as before
+  });
+
+  it("refuses to start with a header name that can't be one", () => {
+    const base = { DATABASE_URL: "postgresql://u:p@localhost/db", S3_ENDPOINT: "http://localhost:8333", S3_BUCKET: "b", S3_ACCESS_KEY_ID: "a", S3_SECRET_ACCESS_KEY: "s" };
+    expect(() => loadConfig({ ...base, CLIENT_ADDRESS_HEADER: "X Real IP" })).toThrow(/CLIENT_ADDRESS_HEADER/);
+    expect(() => loadConfig({ ...base, CLIENT_ADDRESS_HEADER: "x-real-ip" })).not.toThrow();
+    expect(() => loadConfig({ ...base, CLIENT_ADDRESS_HEADER: "" })).not.toThrow();
   });
 
   it("says which kinds of studio a line keeps up with", () => {
